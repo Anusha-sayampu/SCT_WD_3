@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Quiz Game Application</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: white;
+      }
+
+      .quiz-container {
+        background: #ffffff;
+        color: black;
+        padding: 30px;
+        width: 450px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      }
+
+      h2 {
+        margin-bottom: 15px;
+      }
+
+      .options label {
+        display: block;
+        margin: 8px 0;
+        cursor: pointer;
+      }
+
+      input[type="text"] {
+        padding: 8px;
+        width: 95%;
+        margin-top: 10px;
+      }
+
+      button {
+        margin-top: 15px;
+        padding: 10px 15px;
+        border: none;
+        background-color: #2a5298;
+        color: white;
+        cursor: pointer;
+        border-radius: 5px;
+      }
+
+      button:hover {
+        opacity: 0.8;
+      }
+
+      .result {
+        text-align: center;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <h2 id="question">Question text</h2>
+      <div class="options" id="options"></div>
+      <button onclick="nextQuestion()">Next</button>
+      <div class="result" id="result"></div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          type: "single",
+          question: "Which language is used for web development?",
+          options: ["Python", "HTML", "C++", "Java"],
+          answer: "HTML",
+        },
+        {
+          type: "multi",
+          question: "Select frontend technologies:",
+          options: ["HTML", "CSS", "MySQL", "JavaScript"],
+          answer: ["HTML", "CSS", "JavaScript"],
+        },
+        {
+          type: "fill",
+          question: "Fill in the blank: CSS stands for ______ Style Sheets.",
+          answer: "Cascading",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      function loadQuestion() {
+        const questionData = quizData[currentQuestion];
+        document.getElementById("question").innerText = questionData.question;
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        if (questionData.type === "single") {
+          questionData.options.forEach((option) => {
+            optionsDiv.innerHTML += `
+                <label>
+                    <input type="radio" name="option" value="${option}">
+                    ${option}
+                </label>
+            `;
+          });
+        } else if (questionData.type === "multi") {
+          questionData.options.forEach((option) => {
+            optionsDiv.innerHTML += `
+                <label>
+                    <input type="checkbox" value="${option}">
+                    ${option}
+                </label>
+            `;
+          });
+        } else if (questionData.type === "fill") {
+          optionsDiv.innerHTML = `<input type="text" id="fillAnswer" placeholder="Type your answer here">`;
+        }
+      }
+
+      function checkAnswer() {
+        const questionData = quizData[currentQuestion];
+
+        if (questionData.type === "single") {
+          const selected = document.querySelector(
+            'input[name="option"]:checked',
+          );
+          if (selected && selected.value === questionData.answer) {
+            score++;
+          }
+        } else if (questionData.type === "multi") {
+          const selected = document.querySelectorAll(
+            'input[type="checkbox"]:checked',
+          );
+          const selectedValues = Array.from(selected).map((cb) => cb.value);
+          if (
+            JSON.stringify(selectedValues.sort()) ===
+            JSON.stringify(questionData.answer.sort())
+          ) {
+            score++;
+          }
+        } else if (questionData.type === "fill") {
+          const userAnswer = document.getElementById("fillAnswer").value.trim();
+          if (userAnswer.toLowerCase() === questionData.answer.toLowerCase()) {
+            score++;
+          }
+        }
+      }
+
+      function nextQuestion() {
+        checkAnswer();
+        currentQuestion++;
+
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          document.querySelector(".quiz-container").innerHTML = `
+            <div class="result">
+                <h2>Quiz Completed!</h2>
+                <p>Your Score: ${score} / ${quizData.length}</p>
+                <button onclick="location.reload()">Restart Quiz</button>
+            </div>
+        `;
+        }
+      }
+
+      loadQuestion();
+    </script>
+  </body>
+</html>
